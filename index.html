@@ -3,10 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MD Reader · 在线 Markdown 预览工具</title>
+<title>元基报告 · 财报分析</title>
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <style>
-/* ════════════════════════ Theme ════════════════════════ */
 :root {
   --bg: #0f0e0c;
   --surface: #1a1814;
@@ -18,74 +17,25 @@
   --accent2: #8fbc8f;
   --accent3: #7fa8d4;
   --red: #d47f7f;
-  --sidebar-w: 280px;
 }
 *{box-sizing:border-box;margin:0;padding:0;}
 body {
   background:var(--bg);color:var(--text);
   font-family:'Noto Sans SC',sans-serif;
-  height:100vh;display:flex;overflow:hidden;
+  height:100vh;display:flex;flex-direction:column;overflow:hidden;
 }
-body.lang-en{font-family:Inter,sans-serif;}
-
-/* ════════════════════════ Sidebar ════════════════════════ */
-#sidebar {
-  width:var(--sidebar-w);background:var(--surface);
-  border-right:1px solid var(--border);
-  display:flex;flex-direction:column;flex-shrink:0;
-}
-#sidebar-header {
-  padding:20px 18px 16px;border-bottom:1px solid var(--border);
-  display:flex;align-items:center;gap:10px;
-}
-#logo {
-  width:32px;height:32px;background:var(--accent);border-radius:6px;
-  display:flex;align-items:center;justify-content:center;
-  font-size:15px;font-weight:700;color:#0f0e0c;
-  font-family:'JetBrains Mono',monospace;flex-shrink:0;
-}
-#sidebar-title{font-size:14px;font-weight:500;color:var(--text);}
-#sidebar-sub{font-size:11px;color:var(--text-muted);margin-top:1px;}
-
-#drop-zone {
-  margin:14px 14px 8px;border:1.5px dashed var(--border);
-  border-radius:8px;padding:16px 12px;text-align:center;
-  cursor:pointer;transition:all .2s;position:relative;
-}
-#drop-zone:hover,.drop-over{border-color:var(--accent);background:rgba(200,169,110,.06);}
-#drop-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;}
-#drop-icon{font-size:22px;margin-bottom:6px;}
-#drop-text{font-size:12px;color:var(--text-muted);line-height:1.6;}
-#drop-text .hl{color:var(--accent);}
-
-#file-list{flex:1;overflow-y:auto;padding:4px 8px 8px;}
-#file-list::-webkit-scrollbar{width:4px;}
-#file-list::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
-.file-item {
-  display:flex;align-items:center;gap:8px;padding:9px 10px;
-  border-radius:6px;cursor:pointer;transition:background .15s;
-}
-.file-item:hover{background:var(--surface2);}
-.file-item.active{background:rgba(200,169,110,.12);}
-.file-item.active .file-name,.file-item.active .file-icon{color:var(--accent);}
-.file-icon{font-size:14px;flex-shrink:0;color:var(--text-muted);}
-.file-name{font-size:12.5px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;}
-.file-del {
-  opacity:0;background:none;border:none;color:var(--red);
-  cursor:pointer;font-size:14px;padding:2px;transition:opacity .15s;
-}
-.file-item:hover .file-del{opacity:.6;}
-.file-del:hover{opacity:1!important;}
-#no-files{text-align:center;padding:32px 16px;color:var(--text-muted);font-size:12px;line-height:1.8;}
-
-/* ════════════════════════ Main ════════════════════════ */
-#main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
 
 /* Toolbar */
 #toolbar {
   height:52px;background:var(--surface);border-bottom:1px solid var(--border);
   display:flex;align-items:center;padding:0 20px;gap:10px;flex-shrink:0;
 }
+#back-btn {
+  background:none;border:1px solid var(--accent);color:var(--accent);
+  padding:5px 12px;border-radius:5px;cursor:pointer;font-size:12px;
+  transition:all .15s;white-space:nowrap;font-family:inherit;text-decoration:none;
+}
+#back-btn:hover{background:rgba(200,169,110,.12);}
 #doc-title{font-size:14px;font-weight:500;color:var(--text);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 #doc-title.empty{color:var(--text-muted);font-weight:300;}
 .tb-sep{width:1px;height:20px;background:var(--border);flex-shrink:0;}
@@ -96,14 +46,6 @@ body.lang-en{font-family:Inter,sans-serif;}
 }
 .tb-btn:hover{color:var(--text);border-color:var(--text-muted);}
 .tb-btn.active{color:var(--accent);border-color:var(--accent);background:rgba(200,169,110,.08);}
-
-#lang-btn {
-  background:none;border:1px solid var(--accent);color:var(--accent);
-  padding:4px 9px;border-radius:5px;cursor:pointer;
-  font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;
-  transition:all .15s;flex-shrink:0;
-}
-#lang-btn:hover{background:rgba(200,169,110,.12);}
 
 #font-size-ctrl{display:flex;align-items:center;gap:4px;}
 #font-size-ctrl button {
@@ -117,16 +59,7 @@ body.lang-en{font-family:Inter,sans-serif;}
 /* Content */
 #content-wrap{flex:1;overflow:hidden;display:flex;}
 
-/* Empty state */
-#empty-state{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:var(--text-muted);}
-#empty-icon{font-size:48px;opacity:.3;}
-#empty-state h2{font-size:18px;font-weight:300;font-family:'Noto Serif SC',serif;color:var(--text-muted);}
-body.lang-en #empty-state h2{font-family:'Lora',serif;}
-#empty-state p{font-size:13px;opacity:.6;}
-
-/* Reader */
-#reader-wrap{flex:1;overflow-y:auto;display:none;}
-#reader-wrap.visible{display:block;}
+#reader-wrap{flex:1;overflow-y:auto;}
 #reader-wrap::-webkit-scrollbar{width:6px;}
 #reader-wrap::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
 #reader{max-width:760px;margin:0 auto;padding:48px 40px 80px;animation:fadeIn .3s ease;}
@@ -145,19 +78,16 @@ body.lang-en #empty-state h2{font-family:'Lora',serif;}
 .toc-item.h2{padding-left:26px;}
 .toc-item.h3{padding-left:36px;font-size:11px;}
 
-/* ════════════════════════ Markdown Styles ════════════════════════ */
+/* Markdown Styles */
 #reader h1,#reader h2,#reader h3,#reader h4,#reader h5,#reader h6 {
   font-family:'Noto Serif SC',serif;font-weight:500;line-height:1.4;
   margin-top:2em;margin-bottom:.6em;scroll-margin-top:20px;
 }
-body.lang-en #reader h1,body.lang-en #reader h2,
-body.lang-en #reader h3,body.lang-en #reader h4{font-family:'Lora',serif;}
 #reader h1{font-size:2em;color:var(--text);border-bottom:1px solid var(--border);padding-bottom:.4em;}
 #reader h2{font-size:1.5em;color:var(--text);}
 #reader h3{font-size:1.2em;color:var(--text);}
 #reader h4,#reader h5,#reader h6{font-size:1em;color:var(--text-muted);}
 #reader p{line-height:1.85;margin-bottom:1em;color:var(--text);}
-body.lang-en #reader p{line-height:1.75;}
 #reader a{color:var(--accent3);text-decoration:none;border-bottom:1px solid rgba(127,168,212,.3);}
 #reader a:hover{border-color:var(--accent3);}
 #reader strong{color:var(--text);font-weight:600;}
@@ -189,11 +119,10 @@ body.lang-en #reader p{line-height:1.75;}
 #reader tr:nth-child(even) td{background:rgba(255,255,255,.02);}
 #reader hr{border:none;border-top:1px solid var(--border);margin:2em 0;}
 #reader img{max-width:100%;border-radius:8px;border:1px solid var(--border);margin:.5em 0;}
-#reader input[type="checkbox"]{margin-right:6px;accent-color:var(--accent);}
 
 /* Search */
 #search-overlay {
-  display:none;position:fixed;top:52px;left:var(--sidebar-w);right:0;
+  display:none;position:fixed;top:52px;left:0;right:0;
   background:rgba(15,14,12,.88);backdrop-filter:blur(8px);z-index:100;padding:24px;
 }
 #search-overlay.visible{display:block;}
@@ -210,63 +139,33 @@ body.lang-en #reader p{line-height:1.75;}
 mark{background:rgba(200,169,110,.35);color:var(--text);border-radius:2px;padding:0 1px;}
 mark.current{background:rgba(200,169,110,.72);}
 
-/* Progress */
+/* Progress bar */
 #progress-bar {
-  position:fixed;top:0;left:var(--sidebar-w);right:0;
+  position:fixed;top:0;left:0;right:0;
   height:2px;background:var(--accent);
   transform-origin:left;transform:scaleX(0);transition:transform .1s;z-index:200;
 }
 
-/* Paste */
-#paste-area{display:none;flex-direction:column;height:100%;}
-#paste-area.visible{display:flex;}
-#paste-toolbar{padding:12px 20px;border-bottom:1px solid var(--border);display:flex;gap:8px;align-items:center;}
-#paste-label{font-size:13px;color:var(--text-muted);flex:1;}
-#paste-input {
-  flex:1;background:var(--surface2);border:none;outline:none;
-  color:var(--text);font-family:'JetBrains Mono',monospace;
-  font-size:13px;padding:20px 40px;resize:none;line-height:1.7;
-}
-#paste-input::placeholder{color:var(--text-muted);opacity:.4;}
-
 @keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
 
-/* ════════════════════════ Responsive ════════════════════════ */
+/* Empty state */
+#empty-state{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:var(--text-muted);}
+#empty-icon{font-size:48px;opacity:.3;}
+#empty-state h2{font-size:18px;font-weight:300;font-family:'Noto Serif SC',serif;color:var(--text-muted);}
+#empty-state p{font-size:13px;opacity:.6;}
+
+/* Responsive */
 @media (max-width: 768px) {
-  body{flex-direction:column;}
-  #sidebar{width:100%;height:auto;max-height:45vh;flex-shrink:0;}
-  #sidebar-header{padding:14px 16px 12px;}
-  #drop-zone{margin:8px 10px 4px;padding:12px 10px;}
-  #file-list{max-height:120px;}
-  #main{height:55vh;flex-shrink:0;}
   #toolbar{padding:0 12px;gap:6px;height:46px;}
   #doc-title{font-size:12px;}
   .tb-btn{font-size:11px;padding:4px 7px;}
+  #back-btn{font-size:11px;padding:4px 8px;}
   #reader{padding:24px 16px 60px;max-width:100%!important;}
-  #search-overlay{left:0;}
-  #progress-bar{left:0;}
   #toc-panel{position:fixed;right:0;top:46px;bottom:0;width:200px;z-index:50;background:var(--surface);}
 }
 </style>
 </head>
 <body>
-
-<!-- Sidebar -->
-<div id="sidebar">
-  <div id="sidebar-header">
-    <div id="logo">M↓</div>
-    <div>
-      <div id="sidebar-title">MD 阅读器</div>
-      <div id="sidebar-sub">Markdown Reader</div>
-    </div>
-  </div>
-  <div id="drop-zone" onclick="document.getElementById('file-input').click()">
-    <input type="file" id="file-input" accept=".md,.markdown,.txt" multiple>
-    <div id="drop-icon">📂</div>
-    <div id="drop-text">点击或拖拽 <span class="hl">.md 文件</span> 至此<br>支持多文件</div>
-  </div>
-  <div id="file-list"></div>
-</div>
 
 <!-- Progress bar -->
 <div id="progress-bar"></div>
@@ -275,7 +174,7 @@ mark.current{background:rgba(200,169,110,.72);}
 <div id="search-overlay">
   <div id="search-box">
     <span>🔍</span>
-    <input id="search-input" placeholder="搜索文档内容…">
+    <input id="search-input" placeholder="搜索报告内容…">
     <span id="search-count"></span>
     <button class="search-nav" onclick="searchPrev()">↑</button>
     <button class="search-nav" onclick="searchNext()">↓</button>
@@ -283,217 +182,73 @@ mark.current{background:rgba(200,169,110,.72);}
   </div>
 </div>
 
-<!-- Main -->
-<main id="main">
-  <div id="toolbar">
-    <span id="doc-title" class="empty">选择文件开始阅读</span>
-    <button id="lang-btn" class="tb-btn" onclick="toggleLang()">EN</button>
-    <div class="tb-sep"></div>
-    <div id="font-size-ctrl">
-      <button onclick="changeFontSize(-1)">A−</button>
-      <span id="font-size-label">16</span>
-      <button onclick="changeFontSize(1)">A+</button>
-    </div>
-    <div class="tb-sep"></div>
-    <button id="btn-narrow" class="tb-btn" onclick="setWidth('narrow')">窄</button>
-    <button id="btn-normal" class="tb-btn active" onclick="setWidth('medium')">中</button>
-    <button id="btn-wide" class="tb-btn" onclick="setWidth('wide')">宽</button>
-    <div class="tb-sep"></div>
-    <button id="toc-btn" class="tb-btn" onclick="toggleTOC()">目录</button>
-    <button id="search-btn" class="tb-btn" onclick="openSearch()">搜索</button>
-    <button id="paste-btn" class="tb-btn" onclick="openPaste()">粘贴</button>
+<!-- Toolbar -->
+<div id="toolbar">
+  <a id="back-btn" href="/">&larr; 返回主页</a>
+  <div class="tb-sep"></div>
+  <span id="doc-title" class="empty">元基报告</span>
+  <div class="tb-sep"></div>
+  <div id="font-size-ctrl">
+    <button onclick="changeFontSize(-1)">A−</button>
+    <span id="font-size-label">16</span>
+    <button onclick="changeFontSize(1)">A+</button>
+  </div>
+  <div class="tb-sep"></div>
+  <button id="btn-narrow" class="tb-btn" onclick="setWidth('narrow')">窄</button>
+  <button id="btn-normal" class="tb-btn active" onclick="setWidth('medium')">中</button>
+  <button id="btn-wide" class="tb-btn" onclick="setWidth('wide')">宽</button>
+  <div class="tb-sep"></div>
+  <button id="toc-btn" class="tb-btn" onclick="toggleTOC()">目录</button>
+  <button id="search-btn" class="tb-btn" onclick="openSearch()">搜索</button>
+</div>
+
+<div id="content-wrap">
+  <div id="empty-state">
+    <div id="empty-icon">📊</div>
+    <h2>元基报告</h2>
+    <p>从股票分析系统打开报告进行阅读</p>
   </div>
 
-  <div id="content-wrap">
-    <!-- Empty state -->
-    <div id="empty-state">
-      <div id="empty-icon">📝</div>
-      <h2 id="empty-title">MD 阅读器</h2>
-      <p id="empty-desc">上传 Markdown 文件 · 粘贴内容 · 开始阅读</p>
-    </div>
-
-    <!-- Reader -->
-    <div id="reader-wrap">
-      <article id="reader"></article>
-    </div>
-
-    <!-- TOC -->
-    <div id="toc-panel">
-      <div id="toc-title">目录</div>
-      <div id="toc-list"></div>
-    </div>
+  <div id="reader-wrap">
+    <article id="reader"></article>
   </div>
 
-  <!-- Paste area -->
-  <div id="paste-area">
-    <div id="paste-toolbar">
-      <span id="paste-label">粘贴 Markdown 内容</span>
-      <button id="paste-render-btn" class="tb-btn" onclick="renderPaste()">渲染 →</button>
-      <button class="tb-btn" onclick="closePaste()">取消</button>
-    </div>
-    <textarea id="paste-input" placeholder="# 标题&#10;&#10;在此粘贴你的 Markdown 内容…"></textarea>
+  <div id="toc-panel">
+    <div id="toc-title">目录</div>
+    <div id="toc-list"></div>
   </div>
-</main>
+</div>
 
 <script>
-/* ════════════════════════ i18n ════════════════════════ */
-const DICT = {
-  zh: {
-    appName:'MD 阅读器',appSub:'Markdown Reader',
-    dropText:'点击或拖拽 <span class="hl">.md 文件</span> 至此<br>支持多文件',
-    noFiles:'暂无文件<br>上传或粘贴 Markdown',
-    selectFile:'选择文件开始阅读',
-    wNarrow:'窄',wNormal:'中',wWide:'宽',
-    toc:'目录',search:'搜索',paste:'粘贴',
-    emptyTitle:'MD 阅读器',emptyDesc:'上传 Markdown 文件 · 粘贴内容 · 开始阅读',
-    pasteLabel:'粘贴 Markdown 内容',pasteRender:'渲染 →',cancel:'取消',
-    tocTitle:'目录',tocEmpty:'无标题',searchPH:'搜索文档内容…',noResult:'无结果',
-    pastedPrefix:'粘贴内容_',delLabel:'删除',untitled:'无标题',langBtn:'EN',
-    pastePH:'# 标题\n\n在此粘贴你的 Markdown 内容…'
-  },
-  en: {
-    appName:'MD Reader',appSub:'Markdown Reader',
-    dropText:'Click or drag & drop <span class="hl">.md files</span> here<br>Multi-file supported',
-    noFiles:'No files yet<br>Upload or paste Markdown',
-    selectFile:'Select a file to start reading',
-    wNarrow:'Narrow',wNormal:'Medium',wWide:'Wide',
-    toc:'TOC',search:'Search',paste:'Paste',
-    emptyTitle:'MD Reader',emptyDesc:'Upload a Markdown file · Paste content · Start reading',
-    pasteLabel:'Paste Markdown content',pasteRender:'Render →',cancel:'Cancel',
-    tocTitle:'Contents',tocEmpty:'No headings',searchPH:'Search document…',noResult:'No results',
-    pastedPrefix:'Pasted_',delLabel:'Remove',untitled:'Untitled',langBtn:'中',
-    pastePH:'# Title\n\nPaste your Markdown content here…'
-  }
-};
-
-let lang = (localStorage.getItem('md-lang') || (navigator.language.startsWith('zh')?'zh':'en'));
-const t = k => DICT[lang][k] || DICT.zh[k] || k;
-
-function applyLang() {
-  const d = DICT[lang];
-  document.documentElement.lang = lang==='zh'?'zh-CN':'en';
-  document.body.classList.toggle('lang-en',lang==='en');
-  document.getElementById('sidebar-title').textContent = d.appName;
-  document.getElementById('sidebar-sub').textContent = d.appSub;
-  document.getElementById('drop-text').innerHTML = d.dropText;
-  document.getElementById('lang-btn').textContent = d.langBtn;
-  document.getElementById('btn-narrow').textContent = d.wNarrow;
-  document.getElementById('btn-normal').textContent = d.wNormal;
-  document.getElementById('btn-wide').textContent = d.wWide;
-  document.getElementById('toc-btn').textContent = d.toc;
-  document.getElementById('search-btn').textContent = d.search;
-  document.getElementById('paste-btn').textContent = d.paste;
-  document.getElementById('empty-title').textContent = d.emptyTitle;
-  document.getElementById('empty-desc').textContent = d.emptyDesc;
-  const dt = document.getElementById('doc-title');
-  if(dt.classList.contains('empty')) dt.textContent = d.selectFile;
-  document.getElementById('paste-label').textContent = d.pasteLabel;
-  document.getElementById('paste-render-btn').textContent = d.pasteRender;
-  document.getElementById('toc-title').textContent = d.tocTitle;
-  document.getElementById('search-input').placeholder = d.searchPH;
-  document.getElementById('paste-input').placeholder = d.pastePH;
-  document.getElementById('no-files')&&(document.getElementById('no-files').innerHTML = d.noFiles);
-  updateUI();
-}
-
-function toggleLang() {
-  lang = lang==='zh'?'en':'zh';
-  localStorage.setItem('md-lang',lang);
-  applyLang();
-}
-
-/* ════════════════════════ State ════════════════════════ */
-let files = [];
-let activeIdx = -1;
+/* State */
 let fontSize = 16;
 let currentWidth = 'medium';
 let searchResults = [];
 let searchIdx = -1;
+let tocVisible = false;
+let reportContent = '';
 
-configureMarked();
+marked.setOptions({ breaks: true, gfm: true });
 
-function configureMarked() {
-  marked.setOptions({
-    breaks: true,
-    gfm: true,
-  });
-}
-
-/* ════════════════════════ File Management ════════════════════════ */
-const dropZone = document.getElementById('drop-zone');
-const fileInput = document.getElementById('file-input');
-
-dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drop-over'); });
-dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drop-over'));
-dropZone.addEventListener('drop', e => {
-  e.preventDefault();
-  dropZone.classList.remove('drop-over');
-  addFiles(Array.from(e.dataTransfer.files));
-});
-
-fileInput.addEventListener('change', () => {
-  addFiles(Array.from(fileInput.files));
-  fileInput.value = '';
-});
-
-function addFiles(newFiles) {
-  const mdFiles = newFiles.filter(f => f.name.endsWith('.md') || f.name.endsWith('.markdown') || f.name.endsWith('.txt'));
-  mdFiles.forEach(f => {
-    const reader = new FileReader();
-    reader.onload = e => {
-      files.push({ name: f.name, content: e.target.result });
-      if(activeIdx<0) selectFile(files.length-1);
-      renderFileList();
-    };
-    reader.readAsText(f);
-  });
-  if(mdFiles.length===0 && newFiles.length>0) alert(lang==='zh'?'仅支持 .md / .markdown / .txt 文件':'Only .md / .markdown / .txt files supported');
-}
-
-function selectFile(idx) {
-  activeIdx = idx;
-  renderFileList();
-  const f = files[idx];
-  if(!f) return;
-  document.getElementById('doc-title').textContent = f.name;
-  document.getElementById('doc-title').classList.remove('empty');
-  document.getElementById('reader').innerHTML = marked.parse(f.content);
-  document.getElementById('empty-state').style.display = 'none';
-  document.getElementById('reader-wrap').classList.add('visible');
-  document.getElementById('reader-wrap').scrollTop = 0;
-  buildTOC();
-  applyFontSize();
-  clearSearch();
-  if(document.getElementById('paste-area').classList.contains('visible')) closePaste();
-}
-
-function deleteFile(idx, e) {
-  e.stopPropagation();
-  files.splice(idx,1);
-  if(activeIdx===idx) {
-    activeIdx = files.length>0 ? Math.min(idx,files.length-1) : -1;
-    if(activeIdx>=0) selectFile(activeIdx);
-    else { document.getElementById('reader-wrap').classList.remove('visible'); document.getElementById('empty-state').style.display='flex'; document.getElementById('doc-title').textContent=t('selectFile'); document.getElementById('doc-title').classList.add('empty'); }
-  } else if(activeIdx>idx) activeIdx--;
-  renderFileList();
-}
-
-function renderFileList() {
-  const list = document.getElementById('file-list');
-  if(files.length===0) {
-    list.innerHTML = `<div id="no-files">${t('noFiles')}</div>`;
-  } else {
-    list.innerHTML = files.map((f,i) => `
-      <div class="file-item${i===activeIdx?' active':''}" onclick="selectFile(${i})">
-        <span class="file-icon">📝</span>
-        <span class="file-name">${f.name}</span>
-        <button class="file-del" title="${t('delLabel')}" onclick="deleteFile(${i},event)">✕</button>
-      </div>
-    `).join('');
+/* ========== Auto-load report from sessionStorage ========== */
+function loadReportFromStock() {
+  const content = sessionStorage.getItem('mdread_report_content');
+  const id = sessionStorage.getItem('mdread_report_id');
+  if (content) {
+    reportContent = content;
+    document.getElementById('reader').innerHTML = marked.parse(content);
+    document.getElementById('empty-state').style.display = 'none';
+    document.getElementById('reader-wrap').style.display = 'block';
+    const title = document.getElementById('doc-title');
+    title.textContent = id ? '分析报告 #' + id : '分析报告';
+    title.classList.remove('empty');
+    buildTOC();
+    applyFontSize();
+    // Don't clear sessionStorage so refresh still works
   }
 }
 
-/* ════════════════════════ Font Size ════════════════════════ */
+/* ========== Font Size ========== */
 function changeFontSize(delta) {
   fontSize = Math.max(12, Math.min(24, fontSize+delta));
   document.getElementById('font-size-label').textContent = fontSize;
@@ -505,7 +260,7 @@ function applyFontSize() {
   document.getElementById('reader').style.fontSize = fontSize+'px';
 }
 
-/* ════════════════════════ Layout Width ════════════════════════ */
+/* ========== Layout Width ========== */
 function setWidth(w) {
   currentWidth = w;
   document.getElementById('btn-narrow').classList.toggle('active',w==='narrow');
@@ -518,8 +273,7 @@ function setWidth(w) {
   localStorage.setItem('md-width',w);
 }
 
-/* ════════════════════════ TOC ════════════════════════ */
-let tocVisible = false;
+/* ========== TOC ========== */
 function toggleTOC() {
   tocVisible = !tocVisible;
   document.getElementById('toc-panel').classList.toggle('visible',tocVisible);
@@ -531,11 +285,11 @@ function buildTOC() {
   const headings = reader.querySelectorAll('h1,h2,h3');
   const list = document.getElementById('toc-list');
   if(headings.length===0) {
-    list.innerHTML = `<div style="padding:16px;font-size:12px;color:var(--text-muted)">${t('tocEmpty')}</div>`;
+    list.innerHTML = '<div style="padding:16px;font-size:12px;color:var(--text-muted)">无标题</div>';
     return;
   }
   list.innerHTML = Array.from(headings).map((h,i) => {
-    h.id = h.id || `heading-${i}`;
+    h.id = h.id || 'heading-'+i;
     const level = h.tagName.toLowerCase();
     return `<span class="toc-item ${level}" onclick="scrollToHeading('${h.id}')">${h.textContent}</span>`;
   }).join('');
@@ -545,7 +299,7 @@ function scrollToHeading(id) {
   document.getElementById('reader-wrap').scrollTo({ top: document.getElementById(id).offsetTop-80, behavior:'smooth' });
 }
 
-/* ════════════════════════ Search ════════════════════════ */
+/* ========== Search ========== */
 function openSearch() {
   document.getElementById('search-overlay').classList.add('visible');
   document.getElementById('search-input').focus();
@@ -566,24 +320,21 @@ document.getElementById('search-input').addEventListener('input', function() {
   if(!q) { document.getElementById('search-count').textContent=''; return; }
   const reader = document.getElementById('reader');
   const walker = document.createTreeWalker(reader, NodeFilter.SHOW_TEXT, null, false);
-  const nodes = [];
-  while(walker.nextNode()) {
-    if(walker.currentNode.parentElement.closest('pre,code,script,style')) continue;
-    nodes.push(walker.currentNode);
-  }
   const results = [];
-  nodes.forEach((node,i) => {
+  while(walker.nextNode()) {
+    const node = walker.currentNode;
+    if(node.parentElement.closest('pre,code,script,style')) continue;
     const text = node.textContent;
     const lower = text.toLowerCase();
     const ql = q.toLowerCase();
     let idx = 0;
     while((idx = lower.indexOf(ql,idx))!==-1) {
-      results.push({ node, start: idx, end: idx+q.length, text });
+      results.push({ node, start: idx, end: idx+q.length });
       idx++;
     }
-  });
+  }
   searchResults = results;
-  document.getElementById('search-count').textContent = results.length>0 ? `1/${results.length}` : t('noResult');
+  document.getElementById('search-count').textContent = results.length>0 ? '1/'+results.length : '无结果';
   if(results.length>0) { searchIdx = 0; highlightCurrent(); }
 });
 
@@ -603,9 +354,8 @@ function highlightCurrent() {
   clearHighlights();
   const r = searchResults[searchIdx];
   if(!r) return;
-  document.getElementById('search-count').textContent = `${searchIdx+1}/${searchResults.length}`;
+  document.getElementById('search-count').textContent = (searchIdx+1)+'/'+searchResults.length;
 
-  // rebuild node text with highlight
   const parent = r.node.parentElement;
   const before = r.node.textContent.slice(0, r.start);
   const match = r.node.textContent.slice(r.start, r.end);
@@ -620,13 +370,11 @@ function highlightCurrent() {
   if(after) frag.appendChild(document.createTextNode(after));
   parent.replaceChild(frag, r.node);
 
-  // scroll to it
   mark.scrollIntoView({ block:'center', behavior:'smooth' });
 }
 
 function clearHighlights() {
-  const reader = document.getElementById('reader');
-  reader.querySelectorAll('mark').forEach(m => {
+  document.getElementById('reader').querySelectorAll('mark').forEach(m => {
     const parent = m.parentElement;
     parent.replaceChild(document.createTextNode(m.textContent), m);
     parent.normalize();
@@ -640,32 +388,7 @@ function clearSearch() {
   document.getElementById('search-count').textContent = '';
 }
 
-/* ════════════════════════ Paste ════════════════════════ */
-function openPaste() {
-  document.getElementById('paste-area').classList.add('visible');
-  document.getElementById('content-wrap').style.display = 'none';
-  document.getElementById('paste-input').focus();
-}
-
-function closePaste() {
-  document.getElementById('paste-area').classList.remove('visible');
-  document.getElementById('content-wrap').style.display = '';
-}
-
-function renderPaste() {
-  const content = document.getElementById('paste-input').value.trim();
-  if(!content) return;
-  const now = new Date();
-  const name = `${t('pastedPrefix')}${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}:${now.getSeconds().toString().padStart(2,'0')}`;
-  files.push({ name, content });
-  activeIdx = files.length-1;
-  renderFileList();
-  selectFile(activeIdx);
-  closePaste();
-  document.getElementById('paste-input').value = '';
-}
-
-/* ════════════════════════ Progress ════════════════════════ */
+/* ========== Progress ========== */
 document.getElementById('reader-wrap').addEventListener('scroll', function() {
   const wrap = this;
   const scrollTop = wrap.scrollTop;
@@ -674,27 +397,19 @@ document.getElementById('reader-wrap').addEventListener('scroll', function() {
   document.getElementById('progress-bar').style.transform = `scaleX(${progress})`;
 });
 
-/* ════════════════════════ Keyboard ════════════════════════ */
+/* ========== Keyboard ========== */
 document.addEventListener('keydown', e => {
-  if(e.key==='Escape') {
-    if(document.getElementById('search-overlay').classList.contains('visible')) closeSearch();
-    else if(document.getElementById('paste-area').classList.contains('visible')) closePaste();
-  }
+  if(e.key==='Escape' && document.getElementById('search-overlay').classList.contains('visible')) closeSearch();
   if((e.ctrlKey||e.metaKey) && e.key==='k') { e.preventDefault(); openSearch(); }
-  if((e.ctrlKey||e.metaKey) && e.key==='v' && document.getElementById('paste-area').classList.contains('visible')) return; // let native paste work
 });
 
-/* ════════════════════════ Init ════════════════════════ */
-function updateUI() { renderFileList(); }
-
-// Load saved preferences
+/* ========== Init ========== */
 const savedFont = localStorage.getItem('md-font-size');
 if(savedFont) { fontSize = parseInt(savedFont); document.getElementById('font-size-label').textContent = fontSize; applyFontSize(); }
 const savedWidth = localStorage.getItem('md-width');
 if(savedWidth) setWidth(savedWidth);
 
-applyLang();
-renderFileList();
+loadReportFromStock();
 </script>
 </body>
 </html>
