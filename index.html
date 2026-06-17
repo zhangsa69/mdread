@@ -230,21 +230,27 @@ let reportContent = '';
 
 marked.setOptions({ breaks: true, gfm: true });
 
-/* ========== Auto-load report from sessionStorage ========== */
-function loadReportFromStock() {
-  const content = sessionStorage.getItem('mdread_report_content');
-  const id = sessionStorage.getItem('mdread_report_id');
-  if (content) {
-    reportContent = content;
-    document.getElementById('reader').innerHTML = marked.parse(content);
-    document.getElementById('empty-state').style.display = 'none';
-    document.getElementById('reader-wrap').style.display = 'block';
+/* ========== Auto-load report from URL param ========== */
+async function loadReportFromStock() {
+  const params = new URLSearchParams(window.location.search);
+  const id = params.get('id');
+  if (!id) return;
+
+  document.getElementById('empty-state').style.display = 'none';
+  document.getElementById('reader-wrap').style.display = 'block';
+
+  try {
+    const resp = await fetch('/api/analysis/' + id + '/download');
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    reportContent = await resp.text();
+    document.getElementById('reader').innerHTML = marked.parse(reportContent);
     const title = document.getElementById('doc-title');
-    title.textContent = id ? '分析报告 #' + id : '分析报告';
+    title.textContent = '分析报告 #' + id.slice(0, 8);
     title.classList.remove('empty');
     buildTOC();
     applyFontSize();
-    // Don't clear sessionStorage so refresh still works
+  } catch (err) {
+    document.getElementById('reader').innerHTML = '<div style="text-align:center;padding:80px 20px;color:var(--text-muted)"><p style="font-size:18px">⚠️ 报告加载失败</p><p style="font-size:13px;margin-top:8px">' + err.message + '</p></div>';
   }
 }
 
