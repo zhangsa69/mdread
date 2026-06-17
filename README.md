@@ -18,8 +18,4 @@
 
 纯原生 HTML/CSS/JS，marked.js CDN 渲染 Markdown。无框架、无构建工具。
 
-## 在线使用
 
-访问：https://miaoousc.xyz/md-reader.html
-
-或在本地直接用浏览器打开 `index.html`。
